@@ -37,6 +37,7 @@
             defaultCurrency={data.defaultCurrency}
             item={data.item}
             lists={data.lists}
+            maxImageSize={data.maxImageSize}
             {saving}
             userId={data.user.id}
         />

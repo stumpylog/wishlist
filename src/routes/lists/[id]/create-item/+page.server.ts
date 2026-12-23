@@ -3,7 +3,7 @@ import type { Actions, PageServerLoad } from "./$types";
 import { client } from "$lib/server/prisma";
 import { getConfig } from "$lib/server/config";
 import { getActiveMembership } from "$lib/server/group-membership";
-import { createImage, isValidImage } from "$lib/server/image-util";
+import { createImage, isValidImage, getMaxImageSize } from "$lib/server/image-util";
 import { itemEmitter } from "$lib/server/events/emitters";
 import { getMinorUnits } from "$lib/price-formatter";
 import { getFormatter, getLocale } from "$lib/server/i18n";
@@ -54,7 +54,8 @@ export const load: PageServerLoad = async ({ params }) => {
         },
         suggestion: !isOwnerOrManager,
         suggestionMethod: config.suggestions.method,
-        defaultCurrency: config.defaultCurrency
+        defaultCurrency: config.defaultCurrency,
+        maxImageSize: getMaxImageSize()
     };
 };
 

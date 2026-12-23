@@ -34,6 +34,7 @@
         buttonText: string;
         saving: boolean;
         defaultCurrency: string;
+        maxImageSize: number;
     }
 
     let {
@@ -43,7 +44,8 @@
         lists: otherLists,
         currentList,
         saving = false,
-        defaultCurrency
+        defaultCurrency,
+        maxImageSize
     }: Props = $props();
     const t = getFormatter();
 
@@ -57,6 +59,7 @@
     let quantity = $state(item.quantity || 1);
     let unlimited = $state(item.quantity === null);
     let submitSrc = $state("submit");
+    let imageUpload: ReturnType<typeof FileUpload>;
 
     const listsHavingItem = $derived.by(() => {
         return productData.lists
@@ -102,6 +105,24 @@
 
     const triggerToast = () => {
         toaster.warning({ description: $t("errors.unable-to-find-product-information") });
+    };
+
+    const onPaste = (event: ClipboardEvent) => {
+        const data = event.clipboardData;
+        const image = Array.from(data?.files ?? []).find((file) => file.type.startsWith("image/"));
+        if (!data || !image) return;
+
+        // Some apps copy text along with a picture of it, so let the text go into the field
+        const inTextField = event.target instanceof Element && event.target.closest("input, textarea");
+        if (inTextField && data.types.includes("text/plain")) return;
+
+        event.preventDefault();
+        if (image.size > maxImageSize) {
+            const size = maxImageSize / 1_000_000;
+            toaster.error({ description: $t("errors.pasted-image-too-large", { values: { size } }) });
+            return;
+        }
+        imageUpload.setFile(image);
     };
 
     const getInfo = async () => {
@@ -176,6 +197,8 @@
         document.getElementsByName("lists").forEach((el) => ((el as HTMLInputElement).checked = true));
     };
 </script>
+
+<svelte:window onpaste={onPaste} />
 
 <div class="grid grid-cols-7 gap-4">
     <label class="label col-span-full" for="url">
@@ -300,7 +323,7 @@
 
     <label class="label col-span-full md:col-span-3" for="image">
         <span>{$t("wishes.upload-image")}</span>
-        <FileUpload name="image" class="py-1 pl-1" accept="image/*"></FileUpload>
+        <FileUpload bind:this={imageUpload} name="image" class="py-1 pl-1" accept="image/*" />
     </label>
 
     <label class="label col-span-full md:col-span-4" for="imageUrl">

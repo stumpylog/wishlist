@@ -1,13 +1,24 @@
 <script lang="ts">
     import { getFormatter } from "$lib/i18n";
-    import { FileUpload, type FileUploadRootProps } from "@skeletonlabs/skeleton-svelte";
+    import { FileUpload, useFileUpload, type FileUploadRootProps } from "@skeletonlabs/skeleton-svelte";
+    import type { ClassValue } from "svelte/elements";
 
-    const props: FileUploadRootProps = $props();
+    interface Props extends Pick<FileUploadRootProps, "name" | "accept"> {
+        class?: ClassValue;
+    }
+
+    const { class: className, ...props }: Props = $props();
+    const id = $props.id();
+    const fileUpload = useFileUpload(() => ({ ...props, id }));
+
+    export function setFile(file: File) {
+        fileUpload().setFiles([file]);
+    }
 
     const t = getFormatter();
 </script>
 
-<FileUpload {...props} class="input-group grid-cols-[auto_1fr] items-center p-1">
+<FileUpload.Provider class={["input-group grid-cols-[auto_1fr] items-center p-1", className]} value={fileUpload}>
     <FileUpload.Trigger class="btn btn-sm preset-filled h-fit">{$t("general.select-file")}</FileUpload.Trigger>
     <FileUpload.HiddenInput />
     <FileUpload.ItemGroup>
@@ -27,4 +38,4 @@
             {/snippet}
         </FileUpload.Context>
     </FileUpload.ItemGroup>
-</FileUpload>
+</FileUpload.Provider>

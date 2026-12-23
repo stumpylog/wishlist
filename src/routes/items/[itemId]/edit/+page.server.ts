@@ -2,7 +2,7 @@ import { error, fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import { client } from "$lib/server/prisma";
 import { getConfig } from "$lib/server/config";
-import { createImage, isValidImage, tryDeleteImage } from "$lib/server/image-util";
+import { createImage, isValidImage, tryDeleteImage, getMaxImageSize } from "$lib/server/image-util";
 import { itemEmitter } from "$lib/server/events/emitters";
 import { getMinorUnits } from "$lib/price-formatter";
 import { getFormatter, getLocale } from "$lib/server/i18n";
@@ -78,7 +78,8 @@ export const load: PageServerLoad = async ({ params }) => {
             }))
         },
         lists,
-        defaultCurrency: config.defaultCurrency
+        defaultCurrency: config.defaultCurrency,
+        maxImageSize: getMaxImageSize()
     };
 };
 

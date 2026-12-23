@@ -263,6 +263,7 @@
         "one-or-more-items-missing-an-id": "One or more items missing an id",
         "password-min-strength": "Password must be at least ''{minStrength}''",
         "password-must-not-be-blank": "Password must not be blank",
+        "pasted-image-too-large": "The pasted image is too large. The maximum size is {size} MB.",
         "product-information-not-available": "Product information not available",
         "public-list-not-found": "Public list not found",
         "public-lists-not-allowed": "Public lists are not allowed in this group",

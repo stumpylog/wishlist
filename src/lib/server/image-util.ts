@@ -48,11 +48,11 @@ const fetchImage = async (imageUrl: string, redirectNum: number = 0) => {
     }
 };
 
+export const getMaxImageSize = () =>
+    env.MAX_IMAGE_SIZE ? Number.parseInt(env.MAX_IMAGE_SIZE) || DEFAULT_MAX_IMAGE_SIZE : DEFAULT_MAX_IMAGE_SIZE;
+
 export const isValidImage = (image: File) => {
-    const maxImageSize = env.MAX_IMAGE_SIZE
-        ? Number.parseInt(env.MAX_IMAGE_SIZE) || DEFAULT_MAX_IMAGE_SIZE
-        : DEFAULT_MAX_IMAGE_SIZE;
-    return image.size > 0 && image.size <= maxImageSize;
+    return image.size > 0 && image.size <= getMaxImageSize();
 };
 
 export const createImage = async (filename: string, image: File | string | null | undefined) => {
