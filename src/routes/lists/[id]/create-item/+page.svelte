@@ -6,46 +6,43 @@
     import { getFormatter } from "$lib/i18n";
     import { toaster } from "$lib/components/toaster";
     import { goto } from "$app/navigation";
+    import { page } from "$app/state";
     import Alert from "$lib/components/Alert.svelte";
 
     const { data }: PageProps = $props();
     const t = getFormatter();
 
-    let itemData: Pick<Item, "name" | "price" | "url" | "note" | "imageUrl"> = {
+    interface ItemLists {
+        lists?: { id: string; canModify: boolean }[];
+    }
+
+    const blankItem = (listIds?: string[]): Pick<Item, "name" | "price" | "url" | "note" | "imageUrl"> & ItemLists => ({
         name: "",
         price: null,
         url: null,
         note: null,
-        imageUrl: null
-    };
+        imageUrl: null,
+        lists: listIds?.map((id) => ({ id, canModify: true }))
+    });
+
+    let itemData = $state.raw(blankItem());
+    let currency: string | undefined = $state();
+    let formVersion = $state(0);
 
     let warningHidden = $state(false);
     let saving = $state(false);
 
-    const clearFields = () => {
-        const fieldIds = [
-            "url",
-            "name",
-            "price",
-            "formatted-price",
-            "quantity",
-            "image",
-            "imageUrl",
-            "note",
-            "unlimited"
-        ];
-        fieldIds.forEach((id) => {
-            const field = document.getElementById(id) as HTMLInputElement;
-            if (field) {
-                if (id === "quantity") {
-                    field.value = "1";
-                } else if (id === "unlimited") {
-                    field.checked = false;
-                } else {
-                    field.value = "";
-                }
-            }
-        });
+    // Start over with a new form, keeping only the choices that usually apply to the next item too
+    const resetForm = async (submitted: FormData) => {
+        // A shared link belongs to the item just created, so don't let the new form pick it up
+        if (page.url.searchParams.has("productUrl")) {
+            const url = new URL(page.url);
+            url.searchParams.delete("productUrl");
+            await goto(url, { replaceState: true, noScroll: true });
+        }
+        itemData = blankItem(submitted.getAll("lists") as string[]);
+        currency = submitted.get("currency") as string;
+        formVersion++;
     };
 </script>
 
@@ -63,7 +60,7 @@
 <form
     enctype="multipart/form-data"
     method="POST"
-    use:enhance={({ submitter }) => {
+    use:enhance={({ formData, submitter }) => {
         saving = true;
         return async ({ result }) => {
             saving = false;
@@ -75,7 +72,7 @@
                 toaster.info({ description: $t("wishes.item-created") });
 
                 if (submitter?.id === "submit-stay") {
-                    clearFields();
+                    await resetForm(formData);
                     window.scrollTo({ top: 0 });
                     return;
                 }
@@ -85,15 +82,17 @@
         };
     }}
 >
-    <ItemForm
-        buttonText={$t("wishes.add-item")}
-        currentList={data.list.id}
-        defaultCurrency={data.defaultCurrency}
-        item={itemData}
-        lists={data.lists}
-        {saving}
-        userId={data.user.id}
-    />
+    {#key formVersion}
+        <ItemForm
+            buttonText={$t("wishes.add-item")}
+            currentList={data.list.id}
+            defaultCurrency={currency ?? data.defaultCurrency}
+            item={itemData}
+            lists={data.lists}
+            {saving}
+            userId={data.user.id}
+        />
+    {/key}
 </form>
 
 <svelte:head>
